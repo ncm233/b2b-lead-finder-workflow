@@ -1,0 +1,12 @@
+feature,area,priority,original,clone,notes
+Left collapsible accordion filter rail,Search Filters,must,yes,yes,Collapsed by default to avoid piled-up chips
+Dropdown + custom input for Industry & Location,Search Filters,must,yes,yes,Clean select with inline custom fallback
+Company scale / MOQ filter,Search Filters,must,yes,yes,Adapted for 50-pc OEM / large OEM / distributor
+Job Titles & Department multi-select,Search Filters,must,yes,yes,Procurement / Purchasing / Supply Chain / Engineering / Founder / CEO
+Email Status & Quota control,Search Filters,must,yes,yes,Target count dropdown + 0-credit free mode toggle
+Exclusion keywords filter,Search Filters,should,yes,yes,Filter out trading/distributor/peer shops
+Active filter pills bar above results,Results Workspace,should,yes,yes,Shows active criteria at a glance
+Results table with Email Verification badges,Results Workspace,must,yes,yes,Verified (green) / Catch-all Safe (blue)
+Multi-select checkboxes & selective Excel export,Results Workspace,must,yes,yes,POST /api/export-selected
+Slide-over Lead Detail Drawer,Results Workspace,should,yes,yes,Full company & person background research
+Dedicated Exports Center page,Exports,must,yes,yes,List all .xlsx runs with Download & Online Preview
