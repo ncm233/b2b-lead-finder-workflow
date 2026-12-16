@@ -3,693 +3,650 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B2B 智能获客工作台 · Apollo Style</title>
+  <title>LeadFinder · B2B 外贸智能获客工作台</title>
   <style>
     :root {
-      --nav-bg: #111827;
-      --nav-hover: #1f2937;
-      --accent: #facc15;
-      --accent-hover: #eab308;
-      --brand-blue: #2563eb;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --green-bg: #dcfce7;
-      --green-tx: #166534;
-      --blue-bg: #dbeafe;
-      --blue-tx: #1e40af;
-      --gray-bg: #f1f5f9;
-      --gray-tx: #475569;
+      --canvas: #ffffff;
+      --canvas-subtle: #f6f8fa;
+      --border: #d0d7de;
+      --border-muted: #d8dee4;
+      --fg-default: #1f2328;
+      --fg-muted: #656d76;
+      --accent-fg: #0969da;
+      --accent-subtle: #ddf4ff;
+      --btn-primary-bg: #1f883d;
+      --btn-primary-hover: #1a7f37;
+      --btn-bg: #f6f8fa;
+      --btn-hover: #f3f4f6;
+      --success-fg: #1a7f37;
+      --success-bg: #dafbe1;
+      --neutral-bg: #eff1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
+      font-family: var(--font-sans);
+      background: var(--canvas-subtle);
+      color: var(--fg-default);
+      font-size: 14px;
+      line-height: 1.5;
     }
 
-    /* Left Primary Sidebar (Apollo Style) */
-    .sidebar {
-      width: 210px;
-      background: var(--nav-bg);
-      color: #e5e7eb;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      border-right: 1px solid #1f2937;
+    /* GitHub Top Header + UnderlineNav */
+    .gh-header {
+      background: var(--canvas-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px 0;
     }
-    .brand {
-      padding: 18px 18px 14px;
-      border-bottom: 1px solid #1f2937;
+    .gh-header-top {
+      max-width: 1380px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gh-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-    .brand-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #111827;
-      font-weight: 800;
       font-size: 16px;
+    }
+    .gh-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1f2328;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .brand-title { font-weight: 700; font-size: 14px; color: #fff; }
-    .brand-sub { font-size: 11px; color: #9ca3af; }
-
-    .nav-list { padding: 14px 10px; flex: 1; }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      color: #cbd5e1;
-      cursor: pointer;
-      font-weight: 500;
-      margin-bottom: 4px;
-      transition: all 0.15s;
-    }
-    .nav-item:hover { background: var(--nav-hover); color: #fff; }
-    .nav-item.active {
-      background: rgba(250, 204, 21, 0.14);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .nav-footer {
-      padding: 14px 16px;
-      border-top: 1px solid #1f2937;
-      font-size: 12px;
-      color: #9ca3af;
-    }
-    .credit-pill {
-      margin-top: 6px;
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: #f9fafb;
-      font-weight: 600;
-    }
-    .credit-pill span { color: var(--accent); }
-
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100vh;
-    }
-    .topbar {
-      height: 54px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .topbar-title { font-size: 16px; font-weight: 700; color: var(--text); }
-    .topbar-actions { display: flex; align-items: center; gap: 10px; }
-
-    /* Split Search View */
-    .search-workspace {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-    }
-    .filter-rail {
-      width: 320px;
-      background: #fff;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-    .filter-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px;
-    }
-    .filter-group {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-    }
-    .filter-group:last-child { border-bottom: none; margin-bottom: 0; }
-    .filter-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 12px;
-      color: #1e293b;
-      margin-bottom: 7px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .filter-input {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 13px;
-      outline: none;
-      background: #fff;
-    }
-    .filter-input:focus {
-      border-color: var(--brand-blue);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
-    }
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 7px;
-    }
-    .chip {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #e2e8f0;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.12s;
-    }
-    .chip:hover { background: #e2e8f0; }
-    .chip.active {
-      background: #eff6ff;
-      border-color: #93c5fd;
-      color: #1d4ed8;
-      font-weight: 600;
-    }
-    .filter-footer {
-      padding: 14px 16px;
-      border-top: 1px solid var(--border);
-      background: #f8fafc;
-    }
-    .btn-apollo {
-      width: 100%;
-      background: var(--accent);
-      color: #111827;
-      border: 1px solid #eab308;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 14px;
       font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
+      font-size: 14px;
     }
-    .btn-apollo:hover { background: var(--accent-hover); }
-    .btn-apollo:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    /* Right Results Pane */
-    .results-pane {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      padding: 16px 20px;
-      overflow-y: auto;
+    .gh-brand-path {
+      color: var(--fg-muted);
+      font-weight: 400;
     }
-
-    .progress-card {
-      background: #fff;
+    .gh-brand-path strong {
+      color: var(--fg-default);
+      font-weight: 600;
+    }
+    .gh-label-pill {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      color: var(--fg-muted);
+      background: var(--canvas);
+      font-weight: 500;
+    }
+    .gh-credit {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--fg-default);
+    }
+    .gh-credit strong { color: var(--accent-fg); }
+
+    .gh-nav {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    .gh-tab {
+      padding: 8px 14px 10px;
+      font-size: 14px;
+      color: var(--fg-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: color 0.12s;
+    }
+    .gh-tab:hover { color: var(--fg-default); }
+    .gh-tab.active {
+      color: var(--fg-default);
+      font-weight: 600;
+      border-bottom-color: #fd8c73;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1380px;
+      margin: 20px auto 48px;
+      padding: 0 28px;
+    }
+
+    /* GitHub Search & Dropdown Filter Bar */
+    .filter-panel {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 1.2fr 0.85fr auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 1100px) {
+      .filter-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+    .f-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-default);
+      margin-bottom: 5px;
+    }
+    .gh-select, .gh-input {
+      width: 100%;
+      height: 34px;
+      padding: 5px 10px;
+      font-size: 13px;
+      color: var(--fg-default);
+      background: var(--canvas-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+    }
+    .gh-select:focus, .gh-input:focus {
+      background: var(--canvas);
+      border-color: var(--accent-fg);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.12);
+    }
+    .custom-sub {
+      margin-top: 6px;
       display: none;
     }
-    .progress-top {
+
+    /* GitHub Popover Dropdown for Advanced Filters */
+    .popover-wrap { position: relative; }
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--fg-default);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: #fff;
+      border-color: rgba(31, 35, 40, 0.15);
+    }
+    .btn-primary:hover { background: var(--btn-primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+
+    .popover-menu {
+      position: absolute;
+      right: 0;
+      top: 40px;
+      width: 320px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(140, 149, 159, 0.25);
+      padding: 14px 16px;
+      z-index: 30;
+      display: none;
+    }
+    .popover-menu.open { display: block; }
+    .popover-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-default);
+      margin-bottom: 8px;
+    }
+    .title-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--fg-default);
+      cursor: pointer;
+    }
+
+    /* Progress Box */
+    .progress-box {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .progress-head {
       display: flex;
       justify-content: space-between;
+      font-size: 13px;
       font-weight: 600;
       margin-bottom: 8px;
     }
     .progress-track {
       height: 8px;
-      background: #e2e8f0;
+      background: var(--neutral-bg);
       border-radius: 999px;
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #2563eb, #facc15);
+      background: var(--btn-primary-bg);
       transition: width 0.3s ease;
     }
-    .log-box {
-      margin-top: 10px;
-      background: #0f172a;
-      color: #cbd5e1;
-      font-family: Consolas, monospace;
-      font-size: 11px;
-      padding: 8px 12px;
+    .log-pre {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      background: var(--canvas-subtle);
+      border: 1px solid var(--border-muted);
       border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg-muted);
       max-height: 110px;
       overflow-y: auto;
     }
 
-    /* Post-Filter & Bulk Action Bar */
-    .results-toolbar {
-      background: #fff;
+    /* GitHub Box Container for Results */
+    .gh-box {
+      background: var(--canvas);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .gh-box-header {
+      background: var(--canvas-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .quick-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .qtab {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #475569;
-      cursor: pointer;
-    }
-    .qtab.active {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
-      font-weight: 600;
-    }
-    .btn-sm {
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #1e293b;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .btn-sm:hover { background: #f8fafc; }
-    .btn-sm-primary {
-      background: #2563eb;
-      color: #fff;
-      border-color: #2563eb;
-    }
-    .btn-sm-primary:hover { background: #1d4ed8; }
-    .btn-sm-green {
-      background: #059669;
-      color: #fff;
-      border-color: #059669;
-    }
-    .btn-sm-green:hover { background: #047857; }
-
-    /* Apollo Data Table */
-    .table-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      flex: 1;
+    .gh-box-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .table-scroll { overflow: auto; flex: 1; }
+    .gh-box-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--fg-muted);
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active {
+      background: var(--accent-subtle);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1180px;
+      min-width: 1140px;
     }
     th {
-      position: sticky;
-      top: 0;
-      background: #f8fafc;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
       text-align: left;
-      z-index: 2;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas);
       white-space: nowrap;
     }
     td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-muted);
       vertical-align: top;
       font-size: 13px;
     }
-    tr.data-row { cursor: pointer; transition: background 0.1s; }
-    tr.data-row:hover td { background: #f8fafc; }
-    .comp-cell { display: flex; align-items: flex-start; gap: 10px; }
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      background: #e0e7ff;
-      color: #3730a3;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    tr.data-row { cursor: pointer; }
+    tr.data-row:hover td { background: var(--canvas-subtle); }
+    .comp-title { font-weight: 600; color: var(--fg-default); }
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
+      font-family: var(--font-mono);
     }
-    .badge-ok { background: var(--green-bg); color: var(--green-tx); }
-    .badge-safe { background: var(--blue-bg); color: var(--blue-tx); }
-    .badge-none { background: var(--gray-bg); color: var(--gray-tx); }
-    .link-pill {
+    .badge-ok { background: var(--success-bg); color: var(--success-fg); }
+    .badge-safe { background: var(--accent-subtle); color: var(--accent-fg); }
+    .badge-muted { background: var(--neutral-bg); color: var(--fg-muted); }
+    .gh-link {
       display: inline-block;
-      font-size: 11px;
-      color: #2563eb;
-      background: #eff6ff;
-      padding: 2px 7px;
-      border-radius: 5px;
+      font-size: 12px;
+      color: var(--accent-fg);
       text-decoration: none;
-      margin: 0 4px 4px 0;
-      max-width: 170px;
+      max-width: 185px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      margin-right: 6px;
     }
-    .link-pill:hover { text-decoration: underline; }
+    .gh-link:hover { text-decoration: underline; }
     .clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      color: #475569;
+      color: var(--fg-muted);
       font-size: 12px;
       max-width: 240px;
     }
-
-    /* Empty State */
     .empty-state {
       text-align: center;
       padding: 64px 20px;
-      color: var(--muted);
+      color: var(--fg-muted);
     }
-    .empty-state h3 { margin: 0 0 8px; color: var(--text); font-size: 16px; }
+    .empty-state h3 { margin: 0 0 6px; color: var(--fg-default); font-size: 16px; }
 
-    /* Exports Center Page */
-    .exports-view {
-      display: none;
-      flex: 1;
-      padding: 20px 24px;
-      overflow-y: auto;
-    }
-    .exports-grid {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    /* Right Slide-Over Drawer for Background Research */
+    /* Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.35);
+      background: rgba(31, 35, 40, 0.45);
       display: none;
       justify-content: flex-end;
-      z-index: 50;
+      z-index: 60;
     }
     .drawer {
-      width: 480px;
+      width: 500px;
       max-width: 92vw;
-      background: #fff;
+      background: var(--canvas);
       height: 100%;
-      padding: 22px 24px;
+      padding: 24px;
       overflow-y: auto;
-      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.15);
+      border-left: 1px solid var(--border);
     }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-    }
-    .drawer-section {
-      background: #f8fafc;
+    .drawer-box {
+      background: var(--canvas-subtle);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 6px;
       padding: 12px 14px;
       margin-bottom: 14px;
     }
-    .drawer-section h4 {
+    .drawer-box h4 {
       margin: 0 0 6px;
       font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
+      color: var(--fg-muted);
     }
   </style>
 </head>
 <body>
-  <!-- Left Navigation -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-logo">A</div>
-      <div>
-        <div class="brand-title">LeadFinder AI</div>
-        <div class="brand-sub">B2B 精准获客工作台</div>
+  <header class="gh-header">
+    <div class="gh-header-top">
+      <div class="gh-brand">
+        <div class="gh-logo">L</div>
+        <span class="gh-brand-path">b2b-outreach / <strong>lead-finder</strong></span>
+        <span class="gh-label-pill">Public Workflow</span>
       </div>
+      <div class="gh-credit" id="creditBadge">API Credits: <strong>检测中...</strong></div>
     </div>
-    <div class="nav-list">
-      <div class="nav-item active" id="navSearch" onclick="switchView('search')">
-        <span>🔍</span> 找客户（Search）
+    <nav class="gh-nav">
+      <div class="gh-tab active" id="tabSearch" onclick="switchView('search')">客户检索与背调 (Search)</div>
+      <div class="gh-tab" id="tabExports" onclick="switchView('exports')">导出结果页 (Exports)</div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- View 1: Search -->
+    <section id="searchView">
+      <div class="filter-panel">
+        <div class="filter-row">
+          <!-- 1. Industry Dropdown -->
+          <div class="f-group">
+            <label>1. 目标行业</label>
+            <select class="gh-select" id="industrySelect" onchange="toggleCustom('industrySelect', 'industryCustom')">
+              <option value="工业自动化设备, 精密机械">工业自动化 & 精密机械</option>
+              <option value="精密五金">精密五金 / CNC 机加工买家</option>
+              <option value="医疗器械">医疗器械与诊断设备</option>
+              <option value="机器人">工业与协作机器人</option>
+              <option value="汽车零部件">汽车零部件与装备</option>
+              <option value="电子, 新能源">电子设备与新能源</option>
+              <option value="__custom__">自定义行业关键词...</option>
+            </select>
+            <input type="text" class="gh-input custom-sub" id="industryCustom" placeholder="输入中文或英文行业，逗号分隔" />
+          </div>
+
+          <!-- 2. Region Dropdown -->
+          <div class="f-group">
+            <label>2. 国家与城市</label>
+            <select class="gh-select" id="regionSelect" onchange="toggleCustom('regionSelect', 'regionCustom')">
+              <option value="德国慕尼黑">德国 · 慕尼黑 (Munich)</option>
+              <option value="德国">德国全境重点工业区</option>
+              <option value="美国芝加哥">美国 · 芝加哥 (Chicago)</option>
+              <option value="美国底特律">美国 · 底特律 (Detroit)</option>
+              <option value="美国">美国核心制造区</option>
+              <option value="德国慕尼黑, 美国芝加哥">欧美双区交叉 (慕尼黑+芝加哥)</option>
+              <option value="英国伦敦">英国 · 伦敦 (London)</option>
+              <option value="__custom__">自定义国家/城市...</option>
+            </select>
+            <input type="text" class="gh-input custom-sub" id="regionCustom" placeholder="例如：德国斯图加特, 荷兰" />
+          </div>
+
+          <!-- 3. Scale Dropdown -->
+          <div class="f-group">
+            <label>3. 客户基本体量</label>
+            <select class="gh-select" id="scaleSelect" onchange="toggleCustom('scaleSelect', 'scaleCustom')">
+              <option value="50件起发中小批量 OEM / 研发试产型设备商">中小批量 OEM（50件起发/打样转产）</option>
+              <option value="中大型终端设备制造商">中大型终端设备制造商</option>
+              <option value="区域批发商与进口经销商">区域批发商 / 进口经销商</option>
+              <option value="__custom__">自定义体量描述...</option>
+            </select>
+            <input type="text" class="gh-input custom-sub" id="scaleCustom" placeholder="输入目标客户体量定位" />
+          </div>
+
+          <!-- 4. Target Email Count Dropdown -->
+          <div class="f-group">
+            <label>4. 本轮获取邮箱数</label>
+            <select class="gh-select" id="countSelect">
+              <option value="3">3 个（快速验证）</option>
+              <option value="5" selected>5 个（标准测试）</option>
+              <option value="10">10 个</option>
+              <option value="25">25 个</option>
+              <option value="50">50 个</option>
+            </select>
+          </div>
+
+          <!-- 5. Advanced Filters Popover -->
+          <div class="f-group popover-wrap">
+            <label>&nbsp;</label>
+            <button type="button" class="btn" id="advBtn" onclick="togglePopover()">高级筛选 ▾</button>
+            <div class="popover-menu" id="advPopover">
+              <div class="popover-title">目标负责人职位（多选）</div>
+              <div class="title-grid" id="titleGrid">
+                <label class="chk-item"><input type="checkbox" value="Procurement" checked /> 采购 Procurement</label>
+                <label class="chk-item"><input type="checkbox" value="Purchasing" checked /> 买手 Purchasing</label>
+                <label class="chk-item"><input type="checkbox" value="Supply Chain" checked /> 供应链 Supply Chain</label>
+                <label class="chk-item"><input type="checkbox" value="Engineering" checked /> 工程 Engineering</label>
+                <label class="chk-item"><input type="checkbox" value="Founder" checked /> 创始人 Founder</label>
+                <label class="chk-item"><input type="checkbox" value="CEO" checked /> CEO / 总监</label>
+              </div>
+              <div class="popover-title">排除关键词（可选）</div>
+              <input type="text" class="gh-input" id="excludeInput" placeholder="如：trading, distributor" style="margin-bottom:10px;" />
+              <label class="chk-item" style="padding-top:6px;border-top:1px solid var(--border-muted);">
+                <input type="checkbox" id="skipEnrichCheck" />
+                仅抓免费渠道（0 BetterContact 额度）
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. Primary CTA -->
+          <div class="f-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" id="startBtn" onclick="startSearch()">开始检索</button>
+          </div>
+        </div>
       </div>
-      <div class="nav-item" id="navExports" onclick="switchView('exports')">
-        <span>📁</span> 导出结果页（Exports）
+
+      <!-- Progress Card -->
+      <div class="progress-box" id="progressBox">
+        <div class="progress-head">
+          <span id="stageText">准备启动...</span>
+          <span id="pctText" style="font-family:var(--font-mono);">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+        <pre class="log-pre" id="logBox"></pre>
       </div>
-    </div>
-    <div class="nav-footer">
-      <div>BetterContact 实时额度</div>
-      <div class="credit-pill" id="creditBadge">检测中...</div>
-    </div>
-  </aside>
 
-  <!-- Main Area -->
-  <div class="main">
-    <header class="topbar">
-      <div class="topbar-title" id="topbarTitle">B2B 潜在客户智能检索与背调</div>
-      <div class="topbar-actions">
-        <button class="btn-sm" onclick="switchView('exports')">查看历史导出文件</button>
+      <!-- Results Box -->
+      <div class="gh-box">
+        <div class="gh-box-header">
+          <div class="gh-box-left">
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setPostFilter('all', this)">全部 (<span id="cntAll">0</span>)</button>
+              <button class="seg-btn" onclick="setPostFilter('personal', this)">直达邮箱 (<span id="cntPersonal">0</span>)</button>
+              <button class="seg-btn" onclick="setPostFilter('public', this)">官网邮箱 (<span id="cntPublic">0</span>)</button>
+              <button class="seg-btn" onclick="setPostFilter('form', this)">询盘表单 (<span id="cntForm">0</span>)</button>
+              <button class="seg-btn" onclick="setPostFilter('phone', this)">官方电话 (<span id="cntPhone">0</span>)</button>
+            </div>
+            <input type="text" class="gh-input" id="kwFilter" style="width:200px;height:28px;" placeholder="在结果中过滤..." oninput="renderTable()" />
+          </div>
+          <div class="gh-box-right">
+            <button class="btn btn-sm" onclick="copyMarkdown()">复制 Markdown</button>
+            <button class="btn btn-sm" id="exportSelBtn" onclick="exportSelected()" style="display:none;">导出勾选 (<span id="selCount">0</span>)</button>
+            <a class="btn btn-sm btn-primary" id="downloadBtn" href="#" style="display:none;">下载完整 Excel (.xlsx)</a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="empty-state" id="emptyState">
+            <h3>选择上方筛选项并点击「开始检索」</h3>
+            <p>支持欧美机械、自动化、医疗器械、汽配等行业，自动生成企业与负责人背调并导出标准 Excel。</p>
+          </div>
+          <table id="leadsTable" style="display:none;">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="checkAll" onchange="toggleSelectAll(this)" /></th>
+                <th>公司名</th>
+                <th>关键负责人邮箱（状态）</th>
+                <th>官网邮箱</th>
+                <th>在线询盘表单 URL</th>
+                <th>企业官方社媒主页</th>
+                <th>公司官方电话</th>
+                <th>公司背调</th>
+                <th>负责人背调</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
       </div>
-    </header>
+    </section>
 
-    <!-- View 1: Apollo Search Workspace -->
-    <div class="search-workspace" id="searchView">
-      <!-- Left Filter Rail -->
-      <aside class="filter-rail">
-        <div class="filter-scroll">
-          <div class="filter-group">
-            <div class="filter-label">1. 目标行业 / 产品词</div>
-            <input type="text" class="filter-input" id="industryInput" value="工业自动化设备, 精密机械" placeholder="支持中文或英文，逗号分隔" />
-            <div class="chip-wrap">
-              <span class="chip" onclick="addChip('industryInput', '工业自动化')">工业自动化</span>
-              <span class="chip" onclick="addChip('industryInput', '精密机械')">精密机械</span>
-              <span class="chip" onclick="addChip('industryInput', '医疗器械')">医疗器械</span>
-              <span class="chip" onclick="addChip('industryInput', '机器人')">机器人</span>
-              <span class="chip" onclick="addChip('industryInput', '汽车零部件')">汽车零部件</span>
-            </div>
+    <!-- View 2: Exports Center -->
+    <section id="exportsView" style="display:none;">
+      <div class="gh-box">
+        <div class="gh-box-header">
+          <div>
+            <strong>历史导出结果中心</strong>
+            <span style="color:var(--fg-muted);font-size:12px;margin-left:8px;">支持一键下载 `.xlsx` 或重新载入表格预览</span>
           </div>
-
-          <div class="filter-group">
-            <div class="filter-label">2. 国家与城市区域</div>
-            <input type="text" class="filter-input" id="regionInput" value="德国慕尼黑" placeholder="例如：德国慕尼黑, 美国芝加哥" />
-            <div class="chip-wrap">
-              <span class="chip" onclick="addChip('regionInput', '德国慕尼黑')">德国慕尼黑</span>
-              <span class="chip" onclick="addChip('regionInput', '德国斯图加特')">德国斯图加特</span>
-              <span class="chip" onclick="addChip('regionInput', '美国芝加哥')">美国芝加哥</span>
-              <span class="chip" onclick="addChip('regionInput', '美国底特律')">美国底特律</span>
-              <span class="chip" onclick="addChip('regionInput', '英国伦敦')">英国伦敦</span>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <div class="filter-label">3. 客户基本体量</div>
-            <input type="text" class="filter-input" id="scaleInput" value="50件起发中小批量 OEM / 研发试产型设备商" />
-            <div class="chip-wrap">
-              <span class="chip" onclick="setVal('scaleInput', '50件起发中小批量 OEM / 研发试产型设备商')">中小批量 OEM (50件起)</span>
-              <span class="chip" onclick="setVal('scaleInput', '中大型终端设备制造商')">中大型设备商</span>
-              <span class="chip" onclick="setVal('scaleInput', '区域批发商与进口经销商')">区域经销商</span>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <div class="filter-label">4. 目标负责人职位（多选）</div>
-            <div class="chip-wrap" id="titleChips">
-              <span class="chip active" data-val="Procurement" onclick="toggleTitle(this)">采购 Procurement</span>
-              <span class="chip active" data-val="Purchasing" onclick="toggleTitle(this)">买手 Purchasing</span>
-              <span class="chip active" data-val="Supply Chain" onclick="toggleTitle(this)">供应链 Supply Chain</span>
-              <span class="chip active" data-val="Engineering" onclick="toggleTitle(this)">工程研发 Engineering</span>
-              <span class="chip active" data-val="Founder" onclick="toggleTitle(this)">创始人 Founder</span>
-              <span class="chip active" data-val="CEO" onclick="toggleTitle(this)">CEO / 总监</span>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <div class="filter-label">5. 一次获取邮箱数量</div>
-            <input type="number" class="filter-input" id="targetEmailsInput" value="5" min="1" max="100" />
-            <div class="chip-wrap">
-              <span class="chip" onclick="setVal('targetEmailsInput', '3')">3 个(测试)</span>
-              <span class="chip" onclick="setVal('targetEmailsInput', '5')">5 个</span>
-              <span class="chip" onclick="setVal('targetEmailsInput', '10')">10 个</span>
-              <span class="chip" onclick="setVal('targetEmailsInput', '25')">25 个</span>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <div class="filter-label">6. 排除关键词 & 免费模式</div>
-            <input type="text" class="filter-input" id="excludeInput" placeholder="排除词，如：trading, distributor" />
-            <label style="display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#475569;cursor:pointer;">
-              <input type="checkbox" id="skipEnrichCheck" />
-              仅抓免费渠道（0 BetterContact 额度）
-            </label>
-          </div>
+          <button class="btn btn-sm" onclick="loadExports()">刷新列表</button>
         </div>
-
-        <div class="filter-footer">
-          <button class="btn-apollo" id="startBtn" onclick="startSearch()">立即检索并提取邮箱</button>
+        <div class="table-wrap">
+          <table style="min-width:880px;">
+            <thead>
+              <tr>
+                <th>导出文件名</th>
+                <th>生成时间</th>
+                <th>目标行业</th>
+                <th>国家区域</th>
+                <th>企业数</th>
+                <th>个人邮箱命中</th>
+                <th>额度消耗</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="exportsBody"></tbody>
+          </table>
         </div>
-      </aside>
-
-      <!-- Right Main Results -->
-      <section class="results-pane">
-        <div class="progress-card" id="progressCard">
-          <div class="progress-top">
-            <span id="stageText">准备启动...</span>
-            <span id="pctText">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-          <div class="log-box" id="logBox"></div>
-        </div>
-
-        <div class="results-toolbar">
-          <div class="quick-tabs">
-            <span class="qtab active" onclick="setPostFilter('all', this)">全部 (<span id="cntAll">0</span>)</span>
-            <span class="qtab" onclick="setPostFilter('personal', this)">有直达邮箱 (<span id="cntPersonal">0</span>)</span>
-            <span class="qtab" onclick="setPostFilter('public', this)">有官网邮箱 (<span id="cntPublic">0</span>)</span>
-            <span class="qtab" onclick="setPostFilter('form', this)">有询盘表单 (<span id="cntForm">0</span>)</span>
-            <span class="qtab" onclick="setPostFilter('phone', this)">有官方电话 (<span id="cntPhone">0</span>)</span>
-            <input type="text" class="filter-input" style="width:190px;padding:5px 10px;" id="kwFilter" placeholder="表内关键词搜索..." oninput="renderTable()" />
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-sm" onclick="copyMarkdown()">复制表格文本</button>
-            <button class="btn-sm btn-sm-primary" id="exportSelBtn" onclick="exportSelected()" style="display:none;">导出勾选 (<span id="selCount">0</span>)</button>
-            <a class="btn-sm btn-sm-green" id="downloadBtn" href="#" style="display:none;">下载完整 Excel (.xlsx)</a>
-          </div>
-        </div>
-
-        <div class="table-card">
-          <div class="table-scroll" id="tableWrap">
-            <div class="empty-state" id="emptyState">
-              <h3>在左侧设置筛选项，点击「立即检索并提取邮箱」</h3>
-              <p>支持欧美机械、自动化、医疗器械、汽配等行业交叉检索，自动提取官网邮箱、询盘表单、官方社媒、电话与公司/负责人背调。</p>
-            </div>
-            <table id="leadsTable" style="display:none;">
-              <thead>
-                <tr>
-                  <th style="width:36px;"><input type="checkbox" id="checkAll" onchange="toggleSelectAll(this)" /></th>
-                  <th>公司名</th>
-                  <th>关键负责人邮箱（状态）</th>
-                  <th>官网邮箱</th>
-                  <th>在线询盘表单 URL</th>
-                  <th>企业官方社媒主页</th>
-                  <th>公司官方电话</th>
-                  <th>公司背调（点击行看详情）</th>
-                  <th>负责人背调</th>
-                </tr>
-              </thead>
-              <tbody id="tableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- View 2: Export Results Center -->
-    <div class="exports-view" id="exportsView">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div>
-          <h2 style="margin:0;font-size:18px;">导出结果中心（Exported Results）</h2>
-          <div style="color:var(--muted);font-size:12px;">每次检索自动归档生成的 Excel 报表，支持直接下载或重新加载进工作台在线预览与二次筛选。</div>
-        </div>
-        <button class="btn-sm" onclick="loadExports()">刷新列表</button>
       </div>
-      <div class="exports-grid">
-        <table style="min-width:900px;">
-          <thead>
-            <tr>
-              <th>导出文件名</th>
-              <th>生成时间</th>
-              <th>目标行业</th>
-              <th>目标区域</th>
-              <th>企业数</th>
-              <th>个人邮箱命中</th>
-              <th>消耗额度</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="exportsBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- Slide-over Detail Drawer -->
+  <!-- Right Detail Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
-      <div class="drawer-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
         <div>
           <h3 id="drawerCompany" style="margin:0;font-size:18px;"></h3>
-          <div id="drawerPhone" style="color:var(--muted);font-size:12px;margin-top:4px;"></div>
+          <div id="drawerPhone" style="color:var(--fg-muted);font-size:12px;margin-top:4px;"></div>
         </div>
-        <button class="btn-sm" onclick="closeDrawer()">关闭</button>
+        <button class="btn btn-sm" onclick="closeDrawer()">关闭</button>
       </div>
-      <div class="drawer-section">
+      <div class="drawer-box">
         <h4>关键负责人邮箱（状态）</h4>
         <div id="drawerPersonalEmail" style="font-weight:600;"></div>
       </div>
-      <div class="drawer-section">
+      <div class="drawer-box">
         <h4>负责人背调</h4>
-        <div id="drawerPersonBg" style="white-space:pre-wrap;line-height:1.6;"></div>
+        <div id="drawerPersonBg" style="white-space:pre-wrap;"></div>
       </div>
-      <div class="drawer-section">
+      <div class="drawer-box">
         <h4>公司背调</h4>
-        <div id="drawerCompanyBg" style="white-space:pre-wrap;line-height:1.6;"></div>
+        <div id="drawerCompanyBg" style="white-space:pre-wrap;"></div>
       </div>
-      <div class="drawer-section">
-        <h4>其他直达渠道（官网邮箱 / 询盘表单 / 社媒）</h4>
+      <div class="drawer-box">
+        <h4>其他官方渠道</h4>
         <div id="drawerChannels" style="line-height:1.8;"></div>
       </div>
     </div>
@@ -703,13 +660,33 @@
     let pollTimer = null;
 
     function switchView(view) {
-      document.getElementById('searchView').style.display = view === 'search' ? 'flex' : 'none';
+      document.getElementById('searchView').style.display = view === 'search' ? 'block' : 'none';
       document.getElementById('exportsView').style.display = view === 'exports' ? 'block' : 'none';
-      document.getElementById('navSearch').classList.toggle('active', view === 'search');
-      document.getElementById('navExports').classList.toggle('active', view === 'exports');
-      document.getElementById('topbarTitle').textContent = view === 'search' ? 'B2B 潜在客户智能检索与背调' : '历史导出结果中心';
+      document.getElementById('tabSearch').classList.toggle('active', view === 'search');
+      document.getElementById('tabExports').classList.toggle('active', view === 'exports');
       if (view === 'exports') loadExports();
     }
+
+    function toggleCustom(selId, inputId) {
+      const val = document.getElementById(selId).value;
+      const inp = document.getElementById(inputId);
+      inp.style.display = val === '__custom__' ? 'block' : 'none';
+      if (val === '__custom__') inp.focus();
+    }
+
+    function getFieldVal(selId, inputId) {
+      const sel = document.getElementById(selId).value;
+      return sel === '__custom__' ? document.getElementById(inputId).value.trim() : sel;
+    }
+
+    function togglePopover() {
+      document.getElementById('advPopover').classList.toggle('open');
+    }
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('advPopover');
+      const btn = document.getElementById('advBtn');
+      if (pop && !pop.contains(e.target) && e.target !== btn) pop.classList.remove('open');
+    });
 
     async function loadAccount() {
       try {
@@ -717,23 +694,11 @@
         const data = await res.json();
         document.getElementById('creditBadge').innerHTML =
           data.credits_left !== null && data.credits_left !== undefined
-            ? `剩余 <span>${data.credits_left}</span> Credits`
-            : `密钥状态：<span>已就绪</span>`;
+            ? `BetterContact Credits: <strong>${data.credits_left}</strong>`
+            : `API Status: <strong>Ready</strong>`;
       } catch {
-        document.getElementById('creditBadge').innerHTML = `状态：<span>本地就绪</span>`;
+        document.getElementById('creditBadge').innerHTML = `API Status: <strong>Local</strong>`;
       }
-    }
-
-    function setVal(id, val) { document.getElementById(id).value = val; }
-    function addChip(id, val) {
-      const el = document.getElementById(id);
-      const items = el.value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
-      if (!items.includes(val)) { items.push(val); el.value = items.join(', '); }
-    }
-    function toggleTitle(el) { el.classList.toggle('active'); }
-
-    function getSelectedTitles() {
-      return Array.from(document.querySelectorAll('#titleChips .chip.active')).map(el => el.dataset.val);
     }
 
     function escapeHtml(str) {
@@ -741,37 +706,38 @@
     }
 
     function formatLinks(raw) {
-      if (!raw || raw === '—') return '<span style="color:#94a3b8">—</span>';
+      if (!raw || raw === '—') return '<span style="color:#8c959f">—</span>';
       return raw.split(';').map(s => s.trim()).filter(Boolean).map(url => {
         const c = escapeHtml(url);
-        return `<a class="link-pill" href="${c}" target="_blank" onclick="event.stopPropagation()" title="${c}">${c.replace(/^https?:\/\/(www\.)?/, '')}</a>`;
-      }).join('');
+        return `<a class="gh-link" href="${c}" target="_blank" onclick="event.stopPropagation()" title="${c}">${c.replace(/^https?:\/\/(www\.)?/, '')}</a>`;
+      }).join('<br>');
     }
 
     function formatPersonalEmail(raw) {
       if (!raw) return '—';
       const m = raw.match(/^([^\s]+@[^\s]+)\s*\(([^)]+)\)$/);
-      if (!m) return `<span class="badge badge-none">${escapeHtml(raw)}</span>`;
+      if (!m) return `<span class="badge badge-muted">${escapeHtml(raw)}</span>`;
       const cls = m[2] === 'deliverable' ? 'badge-ok' : 'badge-safe';
       return `<div style="font-weight:600;">${escapeHtml(m[1])}</div><span class="badge ${cls}">${escapeHtml(m[2])}</span>`;
     }
 
     async function startSearch() {
-      const industry = document.getElementById('industryInput').value.trim();
-      const region = document.getElementById('regionInput').value.trim();
-      const company_scale = document.getElementById('scaleInput').value.trim();
-      const target_emails = parseInt(document.getElementById('targetEmailsInput').value || '5', 10);
-      const target_titles = getSelectedTitles();
+      const industry = getFieldVal('industrySelect', 'industryCustom');
+      const region = getFieldVal('regionSelect', 'regionCustom');
+      const company_scale = getFieldVal('scaleSelect', 'scaleCustom') || '中小批量 OEM / 50件起发';
+      const target_emails = parseInt(document.getElementById('countSelect').value || '5', 10);
+      const target_titles = Array.from(document.querySelectorAll('#titleGrid input:checked')).map(el => el.value);
       const exclude_keywords = document.getElementById('excludeInput').value.trim();
       const skip_enrich = document.getElementById('skipEnrichCheck').checked;
 
-      if (!industry || !region) { alert('请填写目标行业和国家区域！'); return; }
+      if (!industry || !region) { alert('请完善目标行业与国家区域！'); return; }
 
+      document.getElementById('advPopover').classList.remove('open');
       const btn = document.getElementById('startBtn');
       btn.disabled = true;
-      btn.textContent = '正在检索与背调中...';
-      document.getElementById('progressCard').style.display = 'block';
-      document.getElementById('logBox').innerHTML = '';
+      btn.textContent = '检索中...';
+      document.getElementById('progressBox').style.display = 'block';
+      document.getElementById('logBox').textContent = '';
 
       try {
         const res = await fetch('/api/jobs', {
@@ -785,7 +751,7 @@
       } catch (err) {
         alert('启动失败: ' + err.message);
         btn.disabled = false;
-        btn.textContent = '立即检索并提取邮箱';
+        btn.textContent = '开始检索';
       }
     }
 
@@ -798,21 +764,21 @@
         document.getElementById('pctText').textContent = `${job.progress || 0}%`;
         document.getElementById('progressBar').style.width = `${job.progress || 0}%`;
         const logBox = document.getElementById('logBox');
-        logBox.innerHTML = (job.logs || []).map(l => `<div>${escapeHtml(l)}</div>`).join('');
+        logBox.textContent = (job.logs || []).join('\n');
         logBox.scrollTop = logBox.scrollHeight;
 
         if (job.status === 'completed') {
           document.getElementById('startBtn').disabled = false;
-          document.getElementById('startBtn').textContent = '立即检索并提取邮箱';
+          document.getElementById('startBtn').textContent = '开始检索';
           loadRowsIntoTable(job.rows || [], `/api/jobs/${jobId}/download`);
           if (job.credits_left) {
-            document.getElementById('creditBadge').innerHTML = `剩余 <span>${escapeHtml(job.credits_left)}</span> Credits`;
+            document.getElementById('creditBadge').innerHTML = `BetterContact Credits: <strong>${escapeHtml(job.credits_left)}</strong>`;
           }
           return;
         }
         if (job.status === 'failed') {
           document.getElementById('startBtn').disabled = false;
-          document.getElementById('startBtn').textContent = '立即检索并提取邮箱';
+          document.getElementById('startBtn').textContent = '开始检索';
           alert('任务失败: ' + (job.error || '未知错误'));
           return;
         }
@@ -843,7 +809,7 @@
 
     function setPostFilter(type, el) {
       postFilter = type;
-      document.querySelectorAll('.qtab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
       renderTable();
     }
@@ -870,22 +836,16 @@
       table.style.display = 'table';
 
       document.getElementById('tableBody').innerHTML = filteredRows.map((r, idx) => {
-        const name = r['公司名'] || '?';
         const checked = selectedIdx.has(idx) ? 'checked' : '';
         return `
           <tr class="data-row" onclick="openDrawer(${idx})">
             <td onclick="event.stopPropagation()"><input type="checkbox" ${checked} onchange="toggleRow(${idx}, this.checked)" /></td>
-            <td>
-              <div class="comp-cell">
-                <div class="avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div>
-                <div><strong>${escapeHtml(name)}</strong></div>
-              </div>
-            </td>
+            <td><div class="comp-title">${escapeHtml(r['公司名'])}</div></td>
             <td>${formatPersonalEmail(r['关键负责人邮箱（状态）'])}</td>
             <td style="max-width:170px;word-break:break-all;">${escapeHtml(r['官网邮箱']).replace(/;\s*/g, '<br>')}</td>
             <td>${formatLinks(r['在线询盘表单 URL'])}</td>
             <td>${formatLinks(r['企业官方社媒主页'])}</td>
-            <td style="white-space:nowrap;">${escapeHtml(r['公司官方电话'])}</td>
+            <td style="white-space:nowrap;font-family:var(--font-mono);font-size:12px;">${escapeHtml(r['公司官方电话'])}</td>
             <td><div class="clamp-2">${escapeHtml(r['公司背调'])}</div></td>
             <td><div class="clamp-2">${escapeHtml(r['负责人背调'])}</div></td>
           </tr>
@@ -895,17 +855,14 @@
     }
 
     function toggleRow(idx, isChecked) {
-      if (isChecked) selectedIdx.add(idx);
-      else selectedIdx.delete(idx);
+      if (isChecked) selectedIdx.add(idx); else selectedIdx.delete(idx);
       updateSelectionBar();
     }
-
     function toggleSelectAll(master) {
       selectedIdx.clear();
       if (master.checked) filteredRows.forEach((_, idx) => selectedIdx.add(idx));
       renderTable();
     }
-
     function updateSelectionBar() {
       const btn = document.getElementById('exportSelBtn');
       document.getElementById('selCount').textContent = selectedIdx.size;
@@ -918,7 +875,7 @@
       const res = await fetch('/api/export-selected', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rows, label: document.getElementById('industryInput').value.trim() || '精选线索' })
+        body: JSON.stringify({ rows, label: getFieldVal('industrySelect', 'industryCustom') || '精选线索' })
       });
       const data = await res.json();
       if (data.download_url) window.open(data.download_url, '_blank');
@@ -959,12 +916,12 @@
       const tbody = document.getElementById('exportsBody');
       const items = data.items || [];
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:30px;">暂无导出记录</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--fg-muted);padding:32px;">暂无导出记录</td></tr>';
         return;
       }
       tbody.innerHTML = items.map(it => `
         <tr>
-          <td><strong>${escapeHtml(it.filename)}</strong></td>
+          <td><strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(it.filename)}</strong></td>
           <td>${escapeHtml(it.created_at)}</td>
           <td>${escapeHtml(it.industry)}</td>
           <td>${escapeHtml(it.region)}</td>
@@ -972,8 +929,8 @@
           <td>${escapeHtml(it.personal_hits)}</td>
           <td>${escapeHtml(it.credits_consumed)}</td>
           <td style="display:flex;gap:6px;">
-            <a class="btn-sm btn-sm-green" href="/api/exports/file/${encodeURIComponent(it.filename)}">下载 Excel</a>
-            ${it.json_filename ? `<button class="btn-sm" onclick="previewHistory('${escapeHtml(it.json_filename)}', '${escapeHtml(it.filename)}')">在线预览</button>` : ''}
+            <a class="btn btn-sm btn-primary" href="/api/exports/file/${encodeURIComponent(it.filename)}">下载 Excel</a>
+            ${it.json_filename ? `<button class="btn btn-sm" onclick="previewHistory('${escapeHtml(it.json_filename)}', '${escapeHtml(it.filename)}')">在线预览</button>` : ''}
           </td>
         </tr>
       `).join('');
