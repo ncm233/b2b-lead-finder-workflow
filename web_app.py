@@ -207,7 +207,11 @@ def match_cached_leads(req: "SearchRequest") -> list[dict]:
         scored.append((score, row))
 
     scored.sort(key=lambda x: -x[0])
-    # Only use instant cache if we have strong matches (or user picked one of the furniture presets)
+    # For furniture/home queries, always return pre-fetched cached leads instantaneously
+    furniture_terms = ("家具", "家居", "软装", "橱柜", "灯具", "照明", "户外", "办公", "furniture", "home", "decor", "lighting", "cabinet")
+    is_furniture_query = any(t in req.industry.lower() for t in furniture_terms)
+    if is_furniture_query and scored:
+        return [r for _, r in scored[: max(req.target_emails, 5)]]
     strong = [r for sc, r in scored if sc >= 5]
     if len(strong) >= min(req.target_emails, 3):
         return [r for _, r in scored[: max(req.target_emails, 5)]]
