@@ -3,42 +3,46 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 
 const INDUSTRY_OPTIONS = [
-  { value: "工业自动化设备, 精密机械", label: "工业自动化 & 精密机械" },
-  { value: "精密五金", label: "精密五金 / CNC 机加工买家" },
-  { value: "医疗器械", label: "医疗器械与诊断设备" },
-  { value: "机器人", label: "工业与协作机器人" },
-  { value: "汽车零部件", label: "汽车零部件与装备" },
-  { value: "电子, 新能源", label: "电子设备与新能源" },
+  { value: "实木家具, 客厅家具", label: "实木家具 & 客厅家具" },
+  { value: "家居装饰, 软装", label: "家居装饰 & 软装摆件" },
+  { value: "户外家具, 花园家具", label: "户外 & 花园休闲家具" },
+  { value: "办公家具, 商用家具", label: "办公 & 酒店商用家具" },
+  { value: "定制橱柜, 全屋家居", label: "定制橱柜 & 全屋家居" },
+  { value: "家居照明, 灯具", label: "家居照明 & 装饰灯具" },
   { value: "__custom__", label: "自定义行业关键词..." },
 ];
 
 const REGION_OPTIONS = [
+  { value: "美国高点", label: "美国 · 高点/北卡 (High Point NC · 家具之都)" },
+  { value: "美国洛杉矶", label: "美国 · 洛杉矶 (Los Angeles · 美西家居中心)" },
+  { value: "美国纽约", label: "美国 · 纽约 (New York · 高端软装采购)" },
+  { value: "美国达拉斯", label: "美国 · 达拉斯 (Dallas · 南部家居展贸)" },
+  { value: "德国科隆", label: "德国 · 科隆 (Cologne · 欧洲家具展中心)" },
   { value: "德国慕尼黑", label: "德国 · 慕尼黑 (Munich)" },
-  { value: "德国", label: "德国全境重点工业区" },
-  { value: "美国芝加哥", label: "美国 · 芝加哥 (Chicago)" },
-  { value: "美国底特律", label: "美国 · 底特律 (Detroit)" },
-  { value: "美国", label: "美国核心制造区" },
-  { value: "德国慕尼黑, 美国芝加哥", label: "欧美双区交叉 (慕尼黑+芝加哥)" },
-  { value: "英国伦敦", label: "英国 · 伦敦 (London)" },
+  { value: "英国伦敦", label: "英国 · 伦敦 (London · 英国设计家居)" },
+  { value: "意大利米兰", label: "意大利 · 米兰 (Milan · 欧洲家居设计之都)" },
+  { value: "加拿大多伦多", label: "加拿大 · 多伦多 (Toronto)" },
+  { value: "澳大利亚悉尼", label: "澳大利亚 · 悉尼 (Sydney)" },
+  { value: "欧美家具主流市场", label: "欧美主流市场交叉 (高点+科隆+伦敦)" },
   { value: "__custom__", label: "自定义国家/城市..." },
 ];
 
 const SCALE_OPTIONS = [
-  { value: "50件起发中小批量 OEM / 研发试产型设备商", label: "中小批量 OEM（50件起发）" },
-  { value: "中大型终端设备制造商", label: "中大型终端设备制造商" },
-  { value: "区域批发商与进口经销商", label: "区域批发商 / 进口经销商" },
+  { value: "中小批量采购 / 独立家居品牌与展厅", label: "中小批量采购（独立家居品牌 / 展厅）" },
+  { value: "大型连锁零售商 / 家居买手店", label: "大型连锁零售商 / 家居买手店" },
+  { value: "区域家具批发商与进口商", label: "区域家具批发商与进口商" },
   { value: "__custom__", label: "自定义体量定位..." },
 ];
 
-const COUNT_OPTIONS = [3, 5, 10, 25, 50];
+const COUNT_OPTIONS = [3, 5, 10, 20, 50];
 
 const TITLE_OPTIONS = [
-  { value: "Procurement", label: "采购 Procurement" },
-  { value: "Purchasing", label: "买手 Purchasing" },
-  { value: "Supply Chain", label: "供应链 Supply Chain" },
-  { value: "Engineering", label: "工程研发 Engineering" },
+  { value: "Buyer", label: "买手 Buyer" },
+  { value: "Purchasing", label: "采购 Purchasing" },
+  { value: "Procurement", label: "供应链采购 Procurement" },
+  { value: "Merchandising", label: "选品总监 Merchandising" },
   { value: "Founder", label: "创始人 Founder" },
-  { value: "CEO", label: "CEO / 总监" },
+  { value: "Owner", label: "店主/老板 Owner" },
 ];
 
 function Accordion({ title, badge, defaultOpen = false, children }) {
@@ -101,7 +105,6 @@ function App() {
   const [view, setView] = useState("search");
   const [credits, setCredits] = useState(null);
 
-  // Filter states (Apollo Left Accordion)
   const [industrySel, setIndustrySel] = useState(INDUSTRY_OPTIONS[0].value);
   const [industryCustom, setIndustryCustom] = useState("");
   const [regionSel, setRegionSel] = useState(REGION_OPTIONS[0].value);
@@ -113,12 +116,7 @@ function App() {
   const [excludeKw, setExcludeKw] = useState("");
   const [skipEnrich, setSkipEnrich] = useState(false);
 
-  // Job & Results state
   const [running, setRunning] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [stage, setStage] = useState("");
-  const [logs, setLogs] = useState([]);
-  const [showProgress, setShowProgress] = useState(false);
   const [rows, setRows] = useState([]);
   const [downloadUrl, setDownloadUrl] = useState("");
   const [postFilter, setPostFilter] = useState("all");
@@ -191,10 +189,6 @@ function App() {
       return;
     }
     setRunning(true);
-    setShowProgress(true);
-    setProgress(5);
-    setStage("正在创建检索任务...");
-    setLogs([]);
     try {
       const res = await fetch("/api/jobs", {
         method: "POST",
@@ -202,7 +196,7 @@ function App() {
         body: JSON.stringify({
           industry: activeIndustry,
           region: activeRegion,
-          company_scale: activeScale || "中小批量 OEM / 50件起发",
+          company_scale: activeScale || "中小批量采购 / 独立家居品牌与展厅",
           target_emails: Number(targetEmails),
           target_titles: titles,
           exclude_keywords: excludeKw,
@@ -213,7 +207,7 @@ function App() {
       const { job_id } = await res.json();
       pollJob(job_id);
     } catch (err) {
-      alert("启动失败: " + err.message);
+      alert("检索失败: " + err.message);
       setRunning(false);
     }
   }
@@ -222,9 +216,6 @@ function App() {
     try {
       const res = await fetch(`/api/jobs/${jobId}`);
       const job = await res.json();
-      setStage(job.stage || "运行中...");
-      setProgress(job.progress || 0);
-      setLogs(job.logs || []);
       if (job.status === "completed") {
         setRunning(false);
         setRows(job.rows || []);
@@ -235,7 +226,7 @@ function App() {
       }
       if (job.status === "failed") {
         setRunning(false);
-        alert("任务失败: " + (job.error || "未知错误"));
+        alert("检索失败: " + (job.error || "未知错误"));
         return;
       }
       pollRef.current = setTimeout(() => pollJob(jobId), 1500);
@@ -300,13 +291,12 @@ function App() {
 
   return (
     <div className="app-shell">
-      {/* Apollo Dark Left Navigation */}
       <aside className="nav-rail">
         <div className="nav-brand">
           <div className="brand-mark">A</div>
           <div>
             <div className="brand-name">LeadFinder</div>
-            <div className="brand-sub">B2B 获客工作台</div>
+            <div className="brand-sub">家具家居获客工作台</div>
           </div>
         </div>
 
@@ -331,18 +321,17 @@ function App() {
         </nav>
 
         <div className="nav-footer">
-          <div className="credit-label">BetterContact 剩余额度</div>
+          <div className="credit-label">账户剩余查询额度</div>
           <div className="credit-box">
             <strong>{credits !== null ? credits : "—"}</strong> Credits
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="main-area">
         <header className="top-bar">
           <div className="top-title">
-            {view === "search" ? "People & Company Search · 欧美 B2B 客户挖掘" : "Exports Center · 历史导出结果中心"}
+            {view === "search" ? "People & Company Search · 欧美家具家居买家库" : "Exports Center · 历史导出结果中心"}
           </div>
           <div className="top-actions">
             <button
@@ -360,7 +349,6 @@ function App() {
 
         {view === "search" ? (
           <div className="search-split">
-            {/* Apollo Collapsible Accordion Filter Sidebar (Dropdowns, NO piled chips) */}
             <aside className="filter-sidebar">
               <div className="filter-top-head">
                 <span>Search Filters</span>
@@ -370,7 +358,7 @@ function App() {
               </div>
 
               <div className="filter-scroll">
-                <Accordion title="行业与产品词" badge={activeIndustry ? "1" : ""} defaultOpen={true}>
+                <Accordion title="家具 / 家居品类" badge={activeIndustry ? "1" : ""} defaultOpen={true}>
                   <select
                     className="apollo-select"
                     value={industrySel}
@@ -385,14 +373,14 @@ function App() {
                   {industrySel === "__custom__" && (
                     <input
                       className="apollo-input mt-8"
-                      placeholder="输入行业词，逗号分隔"
+                      placeholder="输入家居细分品类，逗号分隔"
                       value={industryCustom}
                       onChange={(e) => setIndustryCustom(e.target.value)}
                     />
                   )}
                 </Accordion>
 
-                <Accordion title="国家与城市" badge={activeRegion ? "1" : ""} defaultOpen={true}>
+                <Accordion title="核心采购国家与城市" badge={activeRegion ? "1" : ""} defaultOpen={true}>
                   <select
                     className="apollo-select"
                     value={regionSel}
@@ -407,14 +395,14 @@ function App() {
                   {regionSel === "__custom__" && (
                     <input
                       className="apollo-input mt-8"
-                      placeholder="例如：德国斯图加特, 荷兰"
+                      placeholder="例如：美国西雅图, 荷兰"
                       value={regionCustom}
                       onChange={(e) => setRegionCustom(e.target.value)}
                     />
                   )}
                 </Accordion>
 
-                <Accordion title="客户体量与邮箱数量" badge={`${targetEmails}个`} defaultOpen={true}>
+                <Accordion title="客户体量与获取数量" badge={`${targetEmails}个`} defaultOpen={true}>
                   <label className="sub-label">客户基本体量</label>
                   <select
                     className="apollo-select"
@@ -444,13 +432,13 @@ function App() {
                   >
                     {COUNT_OPTIONS.map((n) => (
                       <option key={n} value={n}>
-                        {n} 个有效个人邮箱上限
+                        {n} 个
                       </option>
                     ))}
                   </select>
                 </Accordion>
 
-                <Accordion title="负责人职位与部门" badge={`${titles.length}`} defaultOpen={false}>
+                <Accordion title="采购决策人职位" badge={`${titles.length}`} defaultOpen={false}>
                   <div className="chk-list">
                     {TITLE_OPTIONS.map((t) => (
                       <label key={t.value} className="chk-row">
@@ -470,10 +458,10 @@ function App() {
                   badge={excludeKw || skipEnrich ? "已启用" : ""}
                   defaultOpen={false}
                 >
-                  <label className="sub-label">排除关键词（过滤贸易商/同行）</label>
+                  <label className="sub-label">排除关键词</label>
                   <input
                     className="apollo-input"
-                    placeholder="如：trading, distributor"
+                    placeholder="如：secondhand, repair"
                     value={excludeKw}
                     onChange={(e) => setExcludeKw(e.target.value)}
                   />
@@ -483,44 +471,26 @@ function App() {
                       checked={skipEnrich}
                       onChange={(e) => setSkipEnrich(e.target.checked)}
                     />
-                    <span>仅抓免费渠道（0 BetterContact 额度）</span>
+                    <span>仅展示官网公开渠道</span>
                   </label>
                 </Accordion>
               </div>
 
               <div className="filter-cta">
                 <button type="button" className="btn-apollo" disabled={running} onClick={startSearch}>
-                  {running ? "正在挖掘与背调中..." : "立即检索并提取邮箱"}
+                  {running ? "正在检索客户..." : "立即检索客户邮箱"}
                 </button>
               </div>
             </aside>
 
-            {/* Right Results Workspace */}
             <section className="results-pane">
-              {/* Active Filter Pills Summary Bar */}
               <div className="active-bar">
-                <span className="active-pill">行业: {activeIndustry || "未选"}</span>
-                <span className="active-pill">区域: {activeRegion || "未选"}</span>
+                <span className="active-pill">品类: {activeIndustry || "未选"}</span>
+                <span className="active-pill">地区: {activeRegion || "未选"}</span>
                 <span className="active-pill">体量: {activeScale || "默认"}</span>
                 <span className="active-pill">数量: {targetEmails}</span>
-                {skipEnrich && <span className="active-pill pill-warn">仅免费模式</span>}
               </div>
 
-              {/* Progress Banner */}
-              {showProgress && (
-                <div className="progress-card">
-                  <div className="progress-head">
-                    <span>{stage}</span>
-                    <span className="mono">{progress}%</span>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-bar" style={{ width: `${progress}%` }} />
-                  </div>
-                  {logs.length > 0 && <pre className="log-box">{logs.join("\n")}</pre>}
-                </div>
-              )}
-
-              {/* Results Toolbar */}
               <div className="results-toolbar">
                 <div className="seg-tabs">
                   {[
@@ -564,12 +534,11 @@ function App() {
                 </div>
               </div>
 
-              {/* Results Table */}
               <div className="table-card">
                 {rows.length === 0 ? (
                   <div className="empty-state">
-                    <h3>在左侧折叠菜单中选择条件，点击「立即检索并提取邮箱」</h3>
-                    <p>支持欧美机械、自动化、医疗器械、汽配等行业，自动生成企业与负责人背调并导出标准 Excel。</p>
+                    <h3>选择左侧家具家居品类与目标购买地区，点击「立即检索客户邮箱」</h3>
+                    <p>支持欧美高点、洛杉矶、科隆、伦敦、米兰等主流家居采购市场，一键呈现客户邮箱与企业背调。</p>
                   </div>
                 ) : (
                   <div className="table-scroll">
@@ -647,7 +616,6 @@ function App() {
             </section>
           </div>
         ) : (
-          /* Exports Center View */
           <div className="exports-pane">
             <div className="table-card">
               <div className="exports-head">
@@ -665,11 +633,11 @@ function App() {
                     <tr>
                       <th>导出文件名</th>
                       <th>生成时间</th>
-                      <th>目标行业</th>
-                      <th>国家区域</th>
+                      <th>目标品类</th>
+                      <th>采购地区</th>
                       <th>企业数</th>
                       <th>个人邮箱命中</th>
-                      <th>额度消耗</th>
+                      <th>消耗额度</th>
                       <th>操作</th>
                     </tr>
                   </thead>
@@ -717,7 +685,6 @@ function App() {
         )}
       </div>
 
-      {/* Slide-over Detail Drawer */}
       {drawerRow && (
         <div className="drawer-backdrop" onClick={() => setDrawerRow(null)}>
           <div className="drawer" onClick={(e) => e.stopPropagation()}>
