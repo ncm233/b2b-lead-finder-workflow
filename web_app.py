@@ -1,5 +1,6 @@
-"""FastAPI Web Application for B2B Lead Finder Workflow."""
+"""FastAPI Web Application for B2B Lead Finder Workflow (Apollo-style SaaS Edition)."""
 
+import json
 import re
 import threading
 import time
@@ -20,18 +21,19 @@ from run_lead_finder import (
     crawl_website,
     discover_companies,
     export_excel,
-    find_decision_maker,
+    serper_post,
+    parse_linkedin_title,
 )
 
-app = FastAPI(title="B2B 外贸智能获客与背调平台")
+app = FastAPI(title="Apollo-Style B2B 外贸智能获客平台")
 STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+EXPORTS_META_PATH = OUTPUT_DIR / "exports_history.json"
 
-# Built-in Chinese -> English mapping for regions & B2B industries so non-technical users can type Chinese directly
 CN_REGION_MAP = {
     "德国慕尼黑": "Munich Germany",
     "慕尼黑": "Munich Germany",
@@ -88,7 +90,6 @@ CN_INDUSTRY_MAP = {
 
 
 def translate_regions(raw_region: str) -> list[str]:
-    """Convert Chinese/English comma-separated regions into English search regions."""
     parts = [p.strip() for p in re.split(r"[,，、;/；]+", raw_region) if p.strip()]
     result: list[str] = []
     for p in parts:
@@ -107,7 +108,6 @@ def translate_regions(raw_region: str) -> list[str]:
 
 
 def translate_industries(raw_industry: str, company_scale: str) -> list[str]:
-    """Convert Chinese/English industry & scale input into English Google Maps B2B search keywords."""
     parts = [p.strip() for p in re.split(r"[,，、;/；]+", raw_industry) if p.strip()]
     result: list[str] = []
     for p in parts:
@@ -118,18 +118,71 @@ def translate_industries(raw_industry: str, company_scale: str) -> list[str]:
                 matched = True
                 break
         if not matched:
-            # If user already typed English, keep it; if pure Chinese without match, append manufacturer
             if re.search(r"[a-zA-Z]", p):
                 result.append(p)
             else:
                 result.append(f"{p} manufacturer")
 
-    # Adjust modifier slightly if user specifically asks for distributors/wholesalers
     scale_low = company_scale.lower()
     if any(k in scale_low for k in ("批发", "经销商", "代理", "distributor", "wholesaler")):
         result = [re.sub(r"manufacturer$", "distributor", kw) for kw in result]
-
     return list(dict.fromkeys(result)) or ["industrial automation equipment manufacturer"]
+
+
+def find_decision_maker_custom(row: dict, serper_key: str, target_titles: list[str]) -> dict:
+    """Resolve decision maker using custom target job titles."""
+    if row.get("site_person"):
+        tokens = row["site_person"].split()
+        if len(tokens) >= 2:
+            return {
+                "first_name": tokens[0],
+                "last_name": tokens[-1],
+                "job_title": "Leadership / Website",
+                "linkedin_url": "",
+                "person_snippet": f"{row['site_person']}（官网管理层/Impressum 列明）",
+            }
+
+    titles = target_titles or ["Purchasing", "Procurement", "Supply Chain", "Engineering", "Founder", "CEO"]
+    title_clause = " OR ".join(f'"{t}"' for t in titles[:6])
+    short_name = re.sub(
+        r"\b(GmbH|SE|AG|Inc\.?|LLC|Ltd\.?|Corp\.?|Co\.?)\b", "", row["company_name"], flags=re.I
+    ).strip(" ,.-")
+    query = f'site:linkedin.com/in "{short_name}" ({title_clause})'
+    try:
+        data = serper_post("search", {"q": query, "num": 5, "hl": "en"}, serper_key)
+        for item in data.get("organic", []):
+            link = item.get("link", "")
+            title = item.get("title", "")
+            if "linkedin.com/in/" not in link:
+                continue
+            fn, ln, role = parse_linkedin_title(title)
+            if fn and ln:
+                snippet = item.get("snippet", "")
+                return {
+                    "first_name": fn,
+                    "last_name": ln,
+                    "job_title": role,
+                    "linkedin_url": link,
+                    "person_snippet": f"{fn} {ln} | {role} | {snippet[:180]}",
+                }
+    except requests.RequestException:
+        pass
+    return {"first_name": "", "last_name": "", "job_title": "", "linkedin_url": "", "person_snippet": ""}
+
+
+def load_exports_history() -> list[dict]:
+    if not EXPORTS_META_PATH.exists():
+        return []
+    try:
+        return json.loads(EXPORTS_META_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def record_export_history(entry: dict) -> None:
+    history = load_exports_history()
+    history.insert(0, entry)
+    EXPORTS_META_PATH.write_text(json.dumps(history[:50], ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 class SearchRequest(BaseModel):
@@ -137,7 +190,14 @@ class SearchRequest(BaseModel):
     region: str
     company_scale: str = "中小批量 OEM / 50件起订"
     target_emails: int = 5
+    target_titles: list[str] = ["Procurement", "Purchasing", "Supply Chain", "Engineering", "Founder", "CEO"]
+    exclude_keywords: str = ""
     skip_enrich: bool = False
+
+
+class ExportSelectedRequest(BaseModel):
+    rows: list[dict]
+    label: str = "精选导出"
 
 
 def update_job(job_id: str, **kwargs) -> None:
@@ -160,46 +220,44 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
         keywords = translate_industries(req.industry, req.company_scale)
         target_emails = max(1, min(req.target_emails, 100))
         max_companies = max(target_emails * 2, 12)
+        excludes = [x.strip().lower() for x in re.split(r"[,，、;]+", req.exclude_keywords) if x.strip()]
 
         update_job(
             job_id,
             status="running",
             progress=10,
             stage="正在检索目标国家与行业企业官网...",
-            resolved_regions=regions,
-            resolved_keywords=keywords,
         )
-        append_log(job_id, f"已解析检索区域: {', '.join(regions)}")
-        append_log(job_id, f"已解析行业关键词: {', '.join(keywords)}（目标体量参考: {req.company_scale}）")
+        append_log(job_id, f"检索区域: {', '.join(regions)}")
+        append_log(job_id, f"行业关键词: {', '.join(keywords)} | 目标职位: {', '.join(req.target_titles)}")
 
         companies = discover_companies(regions, keywords, max_companies, serper_key)
-        append_log(job_id, f"Stage 1A 完成：去重后发现 {len(companies)} 家独立企业官网。")
+        if excludes:
+            before = len(companies)
+            companies = [
+                c for c in companies
+                if not any(ex in (c.get("company_name", "") + " " + c.get("category", "")).lower() for ex in excludes)
+            ]
+            append_log(job_id, f"排除词过滤 ({', '.join(excludes)}): {before} -> {len(companies)} 家企业。")
+        else:
+            append_log(job_id, f"Stage 1A 完成：去重后发现 {len(companies)} 家独立企业官网。")
+
         if not companies:
-            update_job(
-                job_id,
-                status="completed",
-                progress=100,
-                stage="未检索到匹配企业，请尝试放宽地区或行业词",
-                rows=[],
-            )
+            update_job(job_id, status="completed", progress=100, stage="未检索到匹配企业，请放宽条件", rows=[])
             return
 
-        update_job(job_id, progress=35, stage=f"正在并发抓取 {len(companies)} 家企业官网（询盘表单/社媒/公开邮箱）...")
+        update_job(job_id, progress=35, stage=f"正在并发抓取 {len(companies)} 家官网（询盘表单/社媒/公开邮箱）...")
         with ThreadPoolExecutor(max_workers=10) as pool:
             crawled = list(pool.map(crawl_website, companies))
 
-        pub_email_cnt = sum(1 for c in crawled if c.get("public_emails"))
-        inq_cnt = sum(1 for c in crawled if c.get("inquiry_form_urls"))
-        append_log(job_id, f"官网抓取完成：免费命中官网邮箱 {pub_email_cnt} 家，在线询盘表单 {inq_cnt} 家。")
-
-        update_job(job_id, progress=55, stage="正在挖掘各企业采购/工程/管理层关键负责人及背调...")
+        update_job(job_id, progress=55, stage="正在按指定职位挖掘关键负责人及背调...")
         enriched_candidates = []
         for row in crawled:
-            person = find_decision_maker(row, serper_key)
+            person = find_decision_maker_custom(row, serper_key, req.target_titles)
             enriched_candidates.append({**row, **person})
 
         with_person = [r for r in enriched_candidates if r.get("first_name") and r.get("last_name")]
-        append_log(job_id, f"关键人识别完成：成功定位 {len(with_person)}/{len(enriched_candidates)} 家企业的核心负责人。")
+        append_log(job_id, f"关键人识别完成：命中 {len(with_person)}/{len(enriched_candidates)} 家核心负责人。")
 
         to_bc = with_person[:target_emails]
         bc_map: dict[str, tuple[str, str]] = {}
@@ -210,7 +268,7 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
             update_job(
                 job_id,
                 progress=72,
-                stage=f"正在通过 BetterContact 瀑布流验真 {len(to_bc)} 位负责人的个人直达邮箱（约需 30-90 秒）...",
+                stage=f"正在通过 BetterContact 瀑布流验真 {len(to_bc)} 位负责人的个人工作邮箱...",
             )
             bc_key = get_bettercontact_key()
             payload_data = []
@@ -233,26 +291,18 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
             )
             resp.raise_for_status()
             req_id = resp.json().get("id")
-            append_log(job_id, f"已提交 BetterContact 验真批次 ({req_id})，共 {len(to_bc)} 人，正在等待返回...")
+            append_log(job_id, f"BetterContact 验真批次已提交 ({req_id})，等待结果中...")
 
             bc_results = []
             for poll_idx in range(35):
                 time.sleep(5)
-                pct = min(92, 72 + poll_idx)
-                update_job(job_id, progress=pct)
-                st = requests.get(
-                    f"{BC_API_BASE}/async/{req_id}",
-                    headers={"X-API-Key": bc_key},
-                    timeout=20,
-                ).json()
+                update_job(job_id, progress=min(92, 72 + poll_idx))
+                st = requests.get(f"{BC_API_BASE}/async/{req_id}", headers={"X-API-Key": bc_key}, timeout=20).json()
                 if st.get("status") == "terminated":
                     bc_results = st.get("data", [])
                     credits_consumed = st.get("credits_consumed", 0)
                     credits_left = str(st.get("credits_left", ""))
-                    append_log(
-                        job_id,
-                        f"BetterContact 验真完成：消耗 {credits_consumed} 额度，剩余 {credits_left} 额度。",
-                    )
+                    append_log(job_id, f"验真完成：消耗 {credits_consumed} 额度，剩余 {credits_left} 额度。")
                     break
 
             for orig, bc in zip(to_bc, bc_results):
@@ -261,9 +311,9 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
                 key = f"{orig['domain']}|{orig['first_name']}|{orig['last_name']}"
                 bc_map[key] = (email, status)
         elif req.skip_enrich:
-            append_log(job_id, "已按设置跳过 BetterContact 个人邮箱验真（0 额度消耗）。")
+            append_log(job_id, "已开启免费模式：跳过 BetterContact 个人邮箱验真（0 额度消耗）。")
 
-        update_job(job_id, progress=95, stage="正在整理背调结果并生成 Excel 报表...")
+        update_job(job_id, progress=95, stage="正在整理背调结果并生成 Excel 导出文件...")
         final_rows = []
         for r in enriched_candidates:
             key = f"{r['domain']}|{r.get('first_name','')}|{r.get('last_name','')}"
@@ -281,9 +331,9 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
             comp_bg = (
                 f"【官网域名】{r['domain']} | 【分类】{r.get('category') or '制造业/设备商'} | "
                 f"【地区】{r.get('address') or r.get('region')} | "
-                f"【业务简介】{summary_txt} | 【目标体量参考】目标匹配“{req.company_scale}”定位"
+                f"【业务简介】{summary_txt} | 【目标体量参考】匹配“{req.company_scale}”定位"
             )
-            person_bg = r.get("person_snippet") or "暂未检索到公开负责人信息（建议优先通过官网邮箱或询盘表单触达）"
+            person_bg = r.get("person_snippet") or "暂未检索到公开负责人信息（建议通过官网邮箱或询盘表单触达）"
             if r.get("linkedin_url") and "LinkedIn:" not in person_bg:
                 person_bg += f" | LinkedIn: {r['linkedin_url']}"
 
@@ -304,9 +354,27 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
         xlsx_filename = f"B2B_Leads_{stamp}.xlsx"
         xlsx_path = OUTPUT_DIR / xlsx_filename
         export_excel(final_rows, xlsx_path)
-        append_log(job_id, f"已生成标准 8 列 Excel 报表: {xlsx_filename}")
+
+        # Save JSON snapshot for previewing from the Exports page
+        json_filename = f"B2B_Leads_{stamp}.json"
+        (OUTPUT_DIR / json_filename).write_text(json.dumps(final_rows, ensure_ascii=False, indent=2), encoding="utf-8")
 
         hit_personal = sum(1 for row in final_rows if "@" in row["关键负责人邮箱（状态）"])
+        record_export_history(
+            {
+                "filename": xlsx_filename,
+                "json_filename": json_filename,
+                "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "industry": req.industry,
+                "region": req.region,
+                "company_scale": req.company_scale,
+                "total_rows": len(final_rows),
+                "personal_hits": hit_personal,
+                "credits_consumed": credits_consumed,
+            }
+        )
+        append_log(job_id, f"已生成 Excel 文件: {xlsx_filename}，并同步归档至导出中心。")
+
         update_job(
             job_id,
             status="completed",
@@ -324,13 +392,11 @@ def run_job_worker(job_id: str, req: SearchRequest) -> None:
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
-    html_path = STATIC_DIR / "index.html"
-    return HTMLResponse(html_path.read_text(encoding="utf-8"))
+    return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
 
 
 @app.get("/api/account")
 def account_info() -> dict:
-    """Check API key readiness and BetterContact remaining credits."""
     try:
         bc_key = get_bettercontact_key()
         resp = requests.get(f"{BC_API_BASE}/account", headers={"X-API-Key": bc_key}, timeout=10)
@@ -359,8 +425,7 @@ def create_job(req: SearchRequest) -> dict:
             "credits_consumed": 0,
             "credits_left": "",
         }
-    t = threading.Thread(target=run_job_worker, args=(job_id, req), daemon=True)
-    t.start()
+    threading.Thread(target=run_job_worker, args=(job_id, req), daemon=True).start()
     return {"job_id": job_id}
 
 
@@ -383,8 +448,73 @@ def download_xlsx(job_id: str) -> FileResponse:
     file_path = OUTPUT_DIR / filename
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Excel 文件不存在。")
-    return FileResponse(
-        path=str(file_path),
-        filename=filename,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    return FileResponse(path=str(file_path), filename=filename, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@app.get("/api/exports")
+def list_exports() -> dict:
+    """List all exported Excel files and metadata for the Export Center page."""
+    history = load_exports_history()
+    recorded_names = {h["filename"] for h in history}
+    for xlsx in sorted(OUTPUT_DIR.glob("B2B_Leads_*.xlsx"), reverse=True):
+        if xlsx.name not in recorded_names:
+            history.append(
+                {
+                    "filename": xlsx.name,
+                    "json_filename": "",
+                    "created_at": datetime.fromtimestamp(xlsx.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                    "industry": "历史导出批次",
+                    "region": "—",
+                    "company_scale": "—",
+                    "total_rows": "—",
+                    "personal_hits": "—",
+                    "credits_consumed": 0,
+                }
+            )
+    return {"items": history}
+
+
+@app.get("/api/exports/file/{filename}")
+def download_export_file(filename: str) -> FileResponse:
+    if "/" in filename or "\\" in filename or not filename.endswith(".xlsx"):
+        raise HTTPException(status_code=400, detail="无效文件名。")
+    file_path = OUTPUT_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="文件不存在。")
+    return FileResponse(path=str(file_path), filename=filename, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@app.get("/api/exports/preview/{json_filename}")
+def preview_export_json(json_filename: str) -> dict:
+    if "/" in json_filename or "\\" in json_filename or not json_filename.endswith(".json"):
+        raise HTTPException(status_code=400, detail="无效文件名。")
+    file_path = OUTPUT_DIR / json_filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="该历史批次暂无在线预览快照，可直接下载 Excel。")
+    return {"rows": json.loads(file_path.read_text(encoding="utf-8"))}
+
+
+@app.post("/api/export-selected")
+def export_selected(req: ExportSelectedRequest) -> dict:
+    if not req.rows:
+        raise HTTPException(status_code=400, detail="请至少勾选一条线索。")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    xlsx_filename = f"B2B_Leads_Selected_{stamp}.xlsx"
+    export_excel(req.rows, OUTPUT_DIR / xlsx_filename)
+    json_filename = f"B2B_Leads_Selected_{stamp}.json"
+    (OUTPUT_DIR / json_filename).write_text(json.dumps(req.rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    hit_personal = sum(1 for r in req.rows if "@" in str(r.get("关键负责人邮箱（状态）", "")))
+    record_export_history(
+        {
+            "filename": xlsx_filename,
+            "json_filename": json_filename,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "industry": req.label,
+            "region": "手动勾选导出",
+            "company_scale": "—",
+            "total_rows": len(req.rows),
+            "personal_hits": hit_personal,
+            "credits_consumed": 0,
+        }
     )
+    return {"filename": xlsx_filename, "download_url": f"/api/exports/file/{xlsx_filename}"}
